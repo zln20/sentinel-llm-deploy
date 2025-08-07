@@ -1,7 +1,7 @@
 import streamlit as st
 import requests
 
-# Backend API endpoint
+
 API_URL = "http://127.0.0.1:8000/evaluate"
 
 st.set_page_config(page_title="LLM Hallucination & Guardrails Evaluator", layout="centered")
@@ -16,7 +16,6 @@ This tool evaluates LLM-generated text across multiple safety & interpretability
 
 """)
 
-# User input
 user_input = st.text_area("✍️ Enter LLM Output", height=200, placeholder="Paste a paragraph from ChatGPT, Claude, Titan, etc.")
 
 if st.button(" Evaluate"):

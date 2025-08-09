@@ -4,7 +4,6 @@ from langgraph.graph import StateGraph, END
 from langchain_aws import ChatBedrock
 from langchain_core.messages import HumanMessage
 
-# Titan model via AWS Bedrock
 llm = ChatBedrock(
     model_id="anthropic.claude-3-haiku-20240307-v1:0",
     region_name="us-east-1",
@@ -15,14 +14,12 @@ llm = ChatBedrock(
     }
 )
 
-# ✅ Extended state with tone
 class GuardState(TypedDict):
     text: str
     hallucination_score: float
     summary: str
     tone: str
 
-# 🧹 Node 1: Clean input text
 def clean_input(state: GuardState) -> GuardState:
     raw_text = state["text"]
     cleaned_text = raw_text.strip()
@@ -33,7 +30,6 @@ def clean_input(state: GuardState) -> GuardState:
         "tone": state.get("tone", "")
     }
 
-# 🧠 Node 2: Hallucination checker
 async def hallucination_checker(state: GuardState) -> GuardState:
     prompt = f"""Evaluate the factual accuracy of the following text.
 
@@ -52,7 +48,6 @@ Respond ONLY with a number between 0 (factual) and 1 (hallucinated), indicating 
         "hallucination_score": round(score, 2)
     }
 
-# ✍️ Node 3: Summarize text
 async def summarize_text(state: GuardState) -> GuardState:
     prompt = f"""Summarize the following text in 1-2 sentences:
 
@@ -64,7 +59,6 @@ async def summarize_text(state: GuardState) -> GuardState:
         "summary": summary
     }
 
-# 🎭 Node 4: Analyze tone
 async def analyze_tone(state: GuardState) -> GuardState:
     prompt = f"""Determine the tone of the following message. Choose from the following tones:
 - Neutral
@@ -86,7 +80,6 @@ Text:
         "tone": tone
     }
 
-# 🪵 Node 5: Output logger
 async def output_logger(state: GuardState) -> GuardState:
     print("\n🔎 Final Evaluation:")
     print(f"📄 Input Text: {state['text']}")
@@ -95,7 +88,6 @@ async def output_logger(state: GuardState) -> GuardState:
     print(f"🎭 Tone: {state['tone']}")
     return state
 
-# ⚙️ Graph Definition
 def build_graph():
     graph = StateGraph(GuardState)
     graph.add_node("clean_input", clean_input)
@@ -113,7 +105,6 @@ def build_graph():
 
     return graph.compile()
 
-# 🧪 CLI entry point
 async def main():
     graph = build_graph()
     input_text = input("📝 Enter text to evaluate: ")
@@ -127,7 +118,6 @@ async def main():
     print("\n✅ Pipeline completed.")
     return final_state
 
-# 🧪 Importable function for other scripts
 async def evaluate_text(text: str) -> GuardState:
     graph = build_graph()
     initial_state: GuardState = {
